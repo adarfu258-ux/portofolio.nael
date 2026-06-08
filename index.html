@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nael | Developer Portfolio</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            purple: '#8b5cf6',
+                            cyan: '#06b6d4',
+                            dark: '#0b0f19',
+                            light: '#f8fafc'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Base Custom & Glassmorphism Styling */
+        * {
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            overflow-x: hidden;
+            transition: background-color 0.5s ease, color 0.5s ease;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b0f19;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(to bottom, #8b5cf6, #06b6d4);
+            border-radius: 4px;
+        }
+
+        /* Custom Cursor */
+        .custom-cursor {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #06b6d4;
+            border-radius: 50%;
+            position: fixed;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.1s ease, background-color 0.2s ease;
+        }
+        .custom-cursor-dot {
+            width: 4px;
+            height: 4px;
+            background-color: #8b5cf6;
+            border-radius: 50%;
+            position: fixed;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        /* Glassmorphism Classes */
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        
+        .light .glass-panel {
+            background: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        /* Neon & Glow Effects */
+        .neon-glow-purple {
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.4);
+        }
+        .neon-glow-cyan {
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.4);
+        }
+        .text-glow {
+            text-shadow: 0 0 10px rgba(6, 182, 212, 0.6);
+        }
+
+        /* Background Animated Particles Gradient */
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .bg-gradient-space {
+            background: radial-gradient(circle at 50% 50%, #1e1b4b 0%, #0f172a 50%, #0b0f19 100%);
+        }
+        .light .bg-gradient-space {
+            background: radial-gradient(circle at 50% 50%, #f0f4ff 0%, #e2e8f0 100%);
+        }
+
+        /* Loading Screen Animation */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: #0b0f19;
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+        }
+
+        /* Active Navigation Link */
+        .nav-link.active {
+            color: #06b6d4;
+            border-bottom: 2px solid #06b6d4;
+        }
+    </style>
+</head>
+<body class="bg-gradient-space text-slate-200 dark:text-slate-200 light:text-slate-800 transition-colors duration-500">
+
+
+    <canvas id="particle-canvas"></canvas>
+
+    <div id="loader">
+        <div class="text-center animate-bounce mb-4">
+            <i class="fa-solid fa-space-shuttle text-5xl text-brand-cyan rotate-[-45deg] text-glow"></i>
+        </div>
+        <h2 class="text-2xl font-bold tracking-widest text-white mb-6">NAEL<span class="text-brand-purple">.PROJECT</span></h2>
+        <div class="w-64 h-1.5 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
+            <div id="loading-bar" class="h-full bg-gradient-to-r from-brand-purple to-brand-cyan w-0 transition-all duration-300"></div>
+        </div>
+        <p id="loading-text" class="text-xs text-slate-400 mt-2 tracking-wider">Inisialisasi Antarmuka...</p>
+    </div>
+
+    <div id="toast-container" class="fixed top-6 right-6 z-[9999] flex flex-col gap-3 pointer-events-none"></div>
+
+    <div class="fixed bottom-6 left-6 z-50 glass-panel p-3 rounded-2xl flex items-center gap-3 border shadow-xl">
+        <button id="music-play-btn" class="w-10 h-10 bg-brand-cyan/20 text-brand-cyan rounded-full flex items-center justify-center hover:bg-brand-cyan hover:text-white transition-all">
+            <i class="fa-solid fa-play"></i>
+        </button>
+        <div class="text-xs w-24">
+            <p class="font-semibold tracking-wide truncate">Beautiful music</p>
+            <div class="w-full bg-slate-700 h-1 rounded-full mt-1 overflow-hidden">
+                <div id="music-progress" class="bg-brand-purple h-full w-0"></div>
+            </div>
+        </div>
+        <input type="range" id="music-volume" min="0" max="1" step="0.1" value="0.5" class="w-12 h-1 accent-brand-cyan bg-slate-700 rounded-lg appearance-none cursor-pointer">
+    </div>
+
+    <button id="settings-toggle" class="fixed bottom-6 right-6 z-50 w-12 h-12 bg-brand-purple text-white rounded-full flex items-center justify-center neon-glow-purple animate-spin-slow hover:scale-110 transition-transform">
+        <i class="fa-solid fa-gear text-lg"></i>
+    </button>
+    
+    <div id="settings-panel" class="fixed bottom-20 right-6 z-50 w-64 glass-panel p-5 rounded-2xl border hidden shadow-2xl transition-all duration-300">
+        <h4 class="font-bold text-sm border-b border-slate-700 pb-2 mb-3 tracking-wider"><i class="fa-solid fa-sliders mr-2 text-brand-cyan"></i>KONTROL ENGINE</h4>
+        <div class="flex flex-col gap-4 text-xs">
+            <div>
+                <p class="mb-2 text-slate-400">Mode Visual</p>
+                <div class="grid grid-cols-2 gap-2">
+                    <button id="btn-dark" class="py-1.5 bg-slate-800 rounded border border-brand-purple text-white font-medium">Dark Mode</button>
+                    <button id="btn-light" class="py-1.5 bg-slate-200 rounded border border-slate-300 text-slate-800 font-medium">Light Mode</button>
+                </div>
+            </div>
+            <div>
+                <p class="mb-2 text-slate-400">Aksen Warna Tema</p>
+                <div class="flex gap-2">
+                    <span class="w-5 h-5 rounded-full bg-purple-600 cursor-pointer border border-white inline-block" onclick="changeThemeAccent('#8b5cf6')"></span>
+                    <span class="w-5 h-5 rounded-full bg-cyan-500 cursor-pointer border border-white inline-block" onclick="changeThemeAccent('#06b6d4')"></span>
+                    <span class="w-5 h-5 rounded-full bg-emerald-500 cursor-pointer border border-white inline-block" onclick="changeThemeAccent('#10b981')"></span>
+                    <span class="w-5 h-5 rounded-full bg-rose-500 cursor-pointer border border-white inline-block" onclick="changeThemeAccent('#f43f5e')"></span>
+                </div>
+            </div>
+            <div>
+                <p class="mb-1 text-slate-400">Kecepatan Animasi AOS</p>
+                <input type="range" id="aos-speed" min="400" max="1500" step="100" value="800" class="w-full accent-brand-purple">
+                <div class="flex justify-between text-[10px] text-slate-500 mt-1"><span>Cepat</span><span>Lambat</span></div>
+            </div>
+            <button id="btn-reset-settings" class="w-full py-2 bg-rose-600/20 text-rose-400 border border-rose-500/40 rounded-xl hover:bg-rose-600 hover:text-white transition-all font-semibold">Reset ke Default</button>
+        </div>
+    </div>
+
+    <div id="search-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-[999] hidden flex items-center justify-center p-4">
+        <div class="w-full max-w-2xl glass-panel p-6 rounded-3xl border border-slate-700/50 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-4 mb-4">
+                <div class="flex items-center gap-3 w-full">
+                    <i class="fa-solid fa-magnifying-glass text-brand-cyan text-xl"></i>
+                    <input type="text" id="global-search-input" placeholder="Cari skill, proyek, atau layanan (misal: 'Bot', 'Python', 'Web')..." class="w-full bg-transparent border-none text-white focus:outline-none placeholder-slate-500 text-lg">
+                </div>
+                <button id="close-search-btn" class="text-slate-400 hover:text-white text-xl ml-2"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="search-results" class="max-h-96 overflow-y-auto flex flex-col gap-2 pr-2">
+                <p class="text-sm text-slate-500 text-center py-6">Ketik sesuatu untuk memulai pencarian pintar global...</p>
+            </div>
+        </div>
+    </div>
+
+    <nav class="sticky top-0 z-40 glass-panel border-b border-slate-800/40 w-full transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <div class="flex-shrink-0">
+                    <a href="#home" class="text-xl font-extrabold tracking-widest bg-gradient-to-r from-brand-purple to-brand-cyan bg-clip-text text-transparent">
+                        NAEL<span class="text-white dark:text-white light:text-slate-900 font-normal">.PEDIA</span>
+                    </a>
+                </div>
+                
+                <div class="hidden lg:flex items-center space-x-6 text-sm font-medium">
+                    <a href="#home" class="nav-link text-slate-300 hover:text-brand-cyan transition-colors px-2 py-1">Home</a>
+                    <a href="#about" class="nav-link text-slate-300 hover:text-brand-cyan transition-colors px-2 py-1">About</a>
+                    <a href="#statistics" class="nav-link text-slate-300 hover:text-brand-cyan transition-colors px-2 py-1">Stats</a>
+                    <a href="#skills" class="nav-link text-slate-300 hover:text-brand-cyan transition-colors px-2 py-1">Skills</a>
+                    <a href="#services" class="nav-link text-slate-300 hover:text-brand-cyan transition-colors px-2 py-1">Services</a>
+                    <a href="#projects" class="nav-link text-slate-300 hover:text-brand-cyan transition-colors px-2 py-1">Projects</a>
+                    <a href="#timeline" class="nav-link text-slate-300 hover:text-brand-cyan transition-colors px-2 py-1">Timeline</a>
+                    <a href="#dashboard" class="nav-link text-slate-300 hover:text-brand-cyan transition-colors px-2 py-1">Dashboard</a>
+                    <a href="#testimonials" class="nav-link text-slate-300 hover:text-brand-cyan transition-colors px-2 py-1">Reviews</a>
+                    <a href="#contact" class="nav-link text-slate-300 hover:text-brand-cyan transition-colors px-2 py-1">Contact</a>
+                    
+                    <button id="open-search-btn" class="w-9 h-9 bg-slate-800/60 rounded-full flex items-center justify-center text-slate-300 hover:text-brand-cyan border border-slate-700/50">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </button>
+                </div>
+
+                <div class="lg:hidden flex items-center gap-3">
+                    <button id="mobile-search-btn" class="w-9 h-9 bg-slate-800/60 rounded-full flex items-center justify-center text-slate-300">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </button>
+                    <button id="mobile-menu-btn" class="text-slate-300 hover:text-white focus:outline-none">
+                        <i class="fa-solid fa-bars-staggered text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="mobile-menu" class="hidden lg:hidden bg-slate-950/95 border-b border-slate-800 px-4 pt-2 pb-6 flex flex-col space-y-3 font-medium transition-all">
+            <a href="#home" class="mobile-link text-slate-300 block py-2 px-3 rounded-xl hover:bg-slate-900">Home</a>
+            <a href="#about" class="mobile-link text-slate-300 block py-2 px-3 rounded-xl hover:bg-slate-900">About</a>
+            <a href="#statistics" class="mobile-link text-slate-300 block py-2 px-3 rounded-xl hover:bg-slate-900">Stats</a>
+            <a href="#skills" class="mobile-link text-slate-300 block py-2 px-3 rounded-xl hover:bg-slate-900">Skills</a>
+            <a href="#services" class="mobile-link text-slate-300 block py-2 px-3 rounded-xl hover:bg-slate-900">Services</a>
+            <a href="#projects" class="mobile-link text-slate-300 block py-2 px-3 rounded-xl hover:bg-slate-900">Projects</a>
+            <a href="#timeline" class="mobile-link text-slate-300 block py-2 px-3 rounded-xl hover:bg-slate-900">Timeline</a>
+            <a href="#dashboard" class="mobile-link text-slate-300 block py-2 px-3 rounded-xl hover:bg-slate-900">Dashboard</a>
+            <a href="#testimonials" class="mobile-link text-slate-300 block py-2 px-3 rounded-xl hover:bg-slate-900">Reviews</a>
+            <a href="#contact" class="mobile-link text-slate-300 block py-2 px-3 rounded-xl hover:bg-slate-900">Contact</a>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-36">
+
+        <section id="home" class="min-h-[80vh] flex flex-col justify-center items-center text-center relative pt-12">
+            <div class="absolute top-1/4 left-1/4 w-72 h-72 bg-brand-purple/20 rounded-full blur-[100px] pointer-events-none animate-pulse"></div>
+            <div class="absolute bottom-1/4 right-1/4 w-72 h-72 bg-brand-cyan/20 rounded-full blur-[100px] pointer-events-none animate-pulse duration-4000"></div>
+
+            <div class="relative z-10" data-aos="fade-up" data-aos-delay="200">
+                <div class="relative w-40 h-40 mx-auto mb-8 rounded-full p-1 bg-gradient-to-tr from-brand-purple via-pink-500 to-brand-cyan neon-glow-cyan">
+                    <div class="w-full h-full rounded-full overflow-hidden bg-slate-900 flex items-center justify-center">
+                        <i class="fa-solid fa-user-astronaut text-6xl text-slate-300"></i>
+                    </div>
+                </div>
+
+                <p class="text-sm uppercase tracking-widest text-brand-cyan font-semibold mb-3">Selamat Datang di Galaksi Portofolio Saya</p>
+                <h1 class="text-4xl sm:text-6xl font-extrabold text-white tracking-tight mb-4">
+                    Hai, Saya <span class="bg-gradient-to-r from-brand-purple to-brand-cyan bg-clip-text text-transparent">Nael</span>
+                </h1>
+                
+                <div class="text-lg sm:text-2xl text-slate-300 h-12 font-medium mb-10">
+                    <span id="typed-target"></span>
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-4">
+                    <a href="#contact" class="px-8 py-3.5 bg-gradient-to-r from-brand-purple to-brand-cyan text-white font-semibold rounded-xl neon-glow-purple hover:scale-105 transition-transform">
+                        <i class="fa-solid fa-paper-plane mr-2"></i>Hubungi Saya
+                    </a>
+                    <a href="#projects" class="px-8 py-3.5 glass-panel text-white font-semibold rounded-xl border hover:bg-white/10 transition-all">
+                        <i class="fa-solid fa-rocket mr-2"></i>Lihat Proyek
+                    </a>
+                    <button onclick="triggerDownloadCV()" class="px-8 py-3.5 bg-slate-800/80 text-slate-300 font-semibold rounded-xl border border-slate-700 hover:text-white transition-all">
+                        <i class="fa-solid fa-download mr-2"></i>Unduh CV
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section id="about" class="scroll-mt-24" data-aos="fade-up">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl font-bold tracking-wider text-white">TENTANG SAYA</h2>
+                <div class="h-1 w-20 bg-brand-cyan mx-auto mt-3 rounded-full"></div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                <div class="lg:col-span-5 glass-panel p-8 rounded-3xl border relative overflow-hidden" data-aos="zoom-in-right">
+                    <div class="absolute -top-10 -right-10 w-40 h-40 bg-brand-cyan/10 rounded-full blur-2xl"></div>
+                    <h3 class="text-xl font-bold text-brand-cyan mb-6 tracking-wide"><i class="fa-solid fa-id-card mr-2"></i>BIODATA SINGKAT</h3>
+                    <div class="space-y-4 text-sm">
+                        <div class="flex justify-between border-b border-slate-800/60 pb-2">
+                            <span class="text-slate-400">Umur:</span><span class="font-medium text-white">20 Tahun</span>
+                        </div>
+                        <div class="flex justify-between border-b border-slate-800/60 pb-2">
+                            <span class="text-slate-400">Lokasi:</span><span class="font-medium text-white">Indonesia</span>
+                        </div>
+                        <div class="flex justify-between border-b border-slate-800/60 pb-2">
+                            <span class="text-slate-400">Pendidikan:</span><span class="font-medium text-white">Teknik Informatika / Otodidak</span>
+                        </div>
+                        <div class="flex justify-between border-b border-slate-800/60 pb-2">
+                            <span class="text-slate-400">Pengalaman:</span><span class="font-medium text-white">4+ Tahun di Dunia Pemrograman</span>
+                        </div>
+                        <div class="flex justify-between pb-2">
+                            <span class="text-slate-400">Status Freelance:</span><span class="text-emerald-400 font-semibold flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>Tersedia</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7 space-y-6">
+                    <h3 class="text-2xl font-bold text-white">Membangun Sistem Otomatisasi & Aplikasi Web Masa Depan</h3>
+                    <p class="text-slate-400 text-justify leading-relaxed">
+                        Saya adalah seorang Full-Stack Developer dan Specialist Automation Bot dengan fokus mendalam pada pembuatan ekosistem digital yang efisien, interaktif, dan mutakhir. Berpengalaman luas dalam merancang infrastruktur komunikasi otomatis untuk WhatsApp dan Telegram menggunakan pustaka modern berbasis Node.js. 
+                    </p>
+                    <p class="text-slate-400 text-justify leading-relaxed">
+                        Selain sistem otomasi backend, saya mendedikasikan keahlian saya dalam pengembangan frontend menggunakan arsitektur mutakhir seperti React dan Next.js dengan visualisasi berbasis Glassmorphism UI. Selalu berusaha memadukan fungsionalitas tingkat tinggi dengan desain estetik bernuansa futuristik galaksi.
+                    </p>
+                    <div class="pt-2">
+                        <blockquote class="border-l-4 border-brand-purple bg-brand-purple/10 p-4 rounded-r-xl text-sm italic text-slate-300">
+                            "Kode terbaik bukan hanya kode yang berjalan tanpa error, melainkan kode yang mampu menyederhanakan kehidupan manusia melalui otomatisasi cerdas."
+                        </blockquote>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="statistics" class="scroll-mt-24">
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-6">
+                <div class="glass-panel p-6 rounded-2xl border text-center" data-aos="fade-up" data-aos-delay="100">
+                    <div class="w-12 h-12 mx-auto rounded-full bg-brand-purple/20 text-brand-purple flex items-center justify-center text-xl mb-3"><i class="fa-solid fa-code"></i></div>
+                    <h3 class="text-3xl font-extrabold text-white counter-value" data-target="4">0</h3>
+                    <p class="text-xs text-slate-400 mt-1 uppercase tracking-wider">Tahun Coding</p>
+                </div>
+                <div class="glass-panel p-6 rounded-2xl border text-center" data-aos="fade-up" data-aos-delay="200">
+                    <div class="w-12 h-12 mx-auto rounded-full bg-brand-cyan/20 text-brand-cyan flex items-center justify-center text-xl mb-3"><i class="fa-solid fa-cubes"></i></div>
+                    <h3 class="text-3xl font-extrabold text-white counter-value" data-target="142">0</h3>
+                    <p class="text-xs text-slate-400 mt-1 uppercase tracking-wider">Total Project</p>
+                </div>
+                <div class="glass-panel p-6 rounded-2xl border text-center" data-aos="fade-up" data-aos-delay="300">
+                    <div class="w-12 h-12 mx-auto rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xl mb-3"><i class="fa-solid fa-laptop-code"></i></div>
+                    <h3 class="text-3xl font-extrabold text-white counter-value" data-target="15">0</h3>
+                    <p class="text-xs text-slate-400 mt-1 uppercase tracking-wider">Teknologi Dikuasai</p>
+                </div>
+                <div class="glass-panel p-6 rounded-2xl border text-center" data-aos="fade-up" data-aos-delay="400">
+                    <div class="w-12 h-12 mx-auto rounded-full bg-pink-500/20 text-pink-400 flex items-center justify-center text-xl mb-3"><i class="fa-solid fa-hands-holding-child"></i></div>
+                    <h3 class="text-3xl font-extrabold text-white counter-value" data-target="86">0</h3>
+                    <p class="text-xs text-slate-400 mt-1 uppercase tracking-wider">Happy Clients</p>
+                </div>
+                <div class="glass-panel p-6 rounded-2xl border text-center col-span-2 md:col-span-1" data-aos="fade-up" data-aos-delay="500">
+                    <div class="w-12 h-12 mx-auto rounded-full bg-indigo-500/20 text-indigo-400 flex items-center justify-center text-xl mb-3"><i class="fa-brands fa-github"></i></div>
+                    <h3 class="text-3xl font-extrabold text-white counter-value" data-target="530">0</h3>
+                    <p class="text-xs text-slate-400 mt-1 uppercase tracking-wider">Open Source Contribs</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="skills" class="scroll-mt-24" data-aos="fade-up">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl font-bold tracking-wider text-white">COMPUTATIONAL SKILLS</h2>
+                <div class="h-1 w-20 bg-brand-purple mx-auto mt-3 rounded-full"></div>
+            </div>
+
+            <div id="skills-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                </div>
+        </section>
+
+        <section id="services" class="scroll-mt-24" data-aos="fade-up">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl font-bold tracking-wider text-white">LAYANAN UTAMANYA</h2>
+                <div class="h-1 w-20 bg-brand-cyan mx-auto mt-3 rounded-full"></div>
+            </div>
+
+            <div id="services-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 sm:grid-cols-2 gap-8">
+                </div>
+        </section>
+
+        <section id="projects" class="scroll-mt-24" data-aos="fade-up">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl font-bold tracking-wider text-white">TECH PROJECTS</h2>
+                <div class="h-1 w-20 bg-brand-purple mx-auto mt-3 rounded-full"></div>
+                <p class="text-xs text-slate-400 mt-3">Menampilkan 12 Proyek Unggulan Teratas</p>
+            </div>
+
+            <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                </div>
+        </section>
+
+        <section id="timeline" class="scroll-mt-24" data-aos="fade-up">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl font-bold tracking-wider text-white">REKRAM JEJAK KARIER</h2>
+                <div class="h-1 w-20 bg-brand-cyan mx-auto mt-3 rounded-full"></div>
+            </div>
+
+            <div class="relative border-l-2 border-slate-700 max-w-3xl mx-auto pl-6 space-y-12">
+                <div class="relative" data-aos="fade-left">
+                    <span class="absolute -left-[31px] top-1.5 bg-brand-purple w-4 h-4 rounded-full border-4 border-slate-900 ring-4 ring-brand-purple/30"></span>
+                    <span class="text-xs font-bold px-3 py-1 bg-brand-purple/20 text-brand-purple rounded-full">2022</span>
+                    <h3 class="text-lg font-bold text-white mt-2">Mulai Belajar Coding Dasar</h3>
+                    <p class="text-sm text-slate-400 mt-1">Mengawali petualangan digital dengan mempelajari fundamental HTML, CSS vanilla, logika dasar algoritma JavaScript, serta konfigurasi terminal Linux/Termux dasar.</p>
+                </div>
+                <div class="relative" data-aos="fade-left" data-aos-delay="100">
+                    <span class="absolute -left-[31px] top-1.5 bg-brand-cyan w-4 h-4 rounded-full border-4 border-slate-900 ring-4 ring-brand-cyan/30"></span>
+                    <span class="text-xs font-bold px-3 py-1 bg-brand-cyan/20 text-brand-cyan rounded-full">2023</span>
+                    <h3 class="text-lg font-bold text-white mt-2">Membuat Otomatisasi Bot Pertama</h3>
+                    <p class="text-sm text-slate-400 mt-1">Berhasil mendeploy sistem messaging bot otomatis pertama berbasis Node.js memanfaatkan library Baileys dan Telegraf. Mulai mengenal manajemen panel hosting seperti Pterodactyl.</p>
+                </div>
+                <div class="relative" data-aos="fade-left" data-aos-delay="200">
+                    <span class="absolute -left-[31px] top-1.5 bg-emerald-500 w-4 h-4 rounded-full border-4 border-slate-900 ring-4 ring-emerald-500/30"></span>
+                    <span class="text-xs font-bold px-3 py-1 bg-emerald-500/20 text-emerald-400 rounded-full">2024</span>
+                    <h3 class="text-lg font-bold text-white mt-2">Membangun Web Aplikasi Kompleks</h3>
+                    <p class="text-sm text-slate-400 mt-1">Ekspansi ke arsitektur full-stack modern. Membangun platform web sekolah interaktif, dashboard e-commerce skrip bot, integrasi REST API pihak ketiga, dan adopsi database MongoDB.</p>
+                </div>
+                <div class="relative" data-aos="fade-left" data-aos-delay="300">
+                    <span class="absolute -left-[31px] top-1.5 bg-pink-500 w-4 h-4 rounded-full border-4 border-slate-900 ring-4 ring-pink-500/30"></span>
+                    <span class="text-xs font-bold px-3 py-1 bg-pink-500/20 text-pink-400 rounded-full">2025</span>
+                    <h3 class="text-lg font-bold text-white mt-2">AI Integration & Cloud Deployment</h3>
+                    <p class="text-sm text-slate-400 mt-1">Mengintegrasikan model kecerdasan buatan (LLM/OpenAI) ke dalam sistem bot Telegram/WhatsApp. Implementasi workflow CI/CD otomatis via GitHub Actions dan Vercel Platform.</p>
+                </div>
+                <div class="relative" data-aos="fade-left" data-aos-delay="400">
+                    <span class="absolute -left-[31px] top-1.5 bg-indigo-500 w-4 h-4 rounded-full border-4 border-slate-900 ring-4 ring-indigo-500/30"></span>
+                    <span class="text-xs font-bold px-3 py-1 bg-indigo-500/20 text-indigo-400 rounded-full">2026</span>
+                    <h3 class="text-lg font-bold text-white mt-2">Core Software Architect</h3>
+                    <p class="text-sm text-slate-400 mt-1">Fokus pada skalabilitas infrastruktur mikroservis, performa database terdistribusi, enkripsi keamanan tinggi, serta perancangan framework modular mandiri untuk komersial.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="dashboard" class="scroll-mt-24" data-aos="fade-up">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl font-bold tracking-wider text-white"><i class="fa-solid fa-chart-line text-brand-cyan mr-2"></i>NAEL ENGINE DASHBOARD</h2>
+                <div class="h-1 w-20 bg-brand-purple mx-auto mt-3 rounded-full"></div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-1 flex flex-col gap-4">
+                    <div class="glass-panel p-5 rounded-2xl border flex items-center justify-between">
+                        <div>
+                            <p class="text-xs text-slate-400 uppercase tracking-wider">Total User Aktif</p>
+                            <h3 class="text-2xl font-bold text-white mt-1">45,102</h3>
+                        </div>
+                        <i class="fa-solid fa-users text-3xl text-brand-cyan/40"></i>
+                    </div>
+                    <div class="glass-panel p-5 rounded-2xl border flex items-center justify-between">
+                        <div>
+                            <p class="text-xs text-slate-400 uppercase tracking-wider">Total Visitor Global</p>
+                            <h3 class="text-2xl font-bold text-white mt-1">1.2M</h3>
+                        </div>
+                        <i class="fa-solid fa-eye text-3xl text-brand-purple/40"></i>
+                    </div>
+                    <div class="glass-panel p-5 rounded-2xl border flex items-center justify-between">
+                        <div>
+                            <p class="text-xs text-slate-400 uppercase tracking-wider">API Request Bulanan</p>
+                            <h3 class="text-2xl font-bold text-white mt-1">8.9M</h3>
+                        </div>
+                        <i class="fa-solid fa-server text-3xl text-emerald-500/40"></i>
+                    </div>
+                    <div class="glass-panel p-5 rounded-2xl border flex items-center justify-between">
+                        <div>
+                            <p class="text-xs text-slate-400 uppercase tracking-wider">Server Engine Uptime</p>
+                            <h3 class="text-2xl font-bold text-emerald-400 mt-1">99.98%</h3>
+                        </div>
+                        <span class="flex h-3 w-3 relative">
+                          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                          <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-2 glass-panel p-6 rounded-3xl border flex flex-col justify-between">
+                    <div class="flex items-center justify-between mb-4">
+                        <h4 class="text-sm font-bold tracking-wider text-white uppercase">Grafik Trafik & Request Realtime (2026)</h4>
+                        <span class="text-[10px] bg-brand-cyan/20 text-brand-cyan px-2 py-1 rounded border border-brand-cyan/30">Live Analytics</span>
+                    </div>
+                    <div class="h-64 relative w-full">
+                        <canvas id="dashboardChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="gallery" class="scroll-mt-24" data-aos="fade-up">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl font-bold tracking-wider text-white">GRID VISUAL GALLERY</h2>
+                <div class="h-1 w-20 bg-brand-cyan mx-auto mt-3 rounded-full"></div>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="glass-panel h-48 rounded-2xl border overflow-hidden relative group cursor-pointer">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent flex items-end p-4">
+                        <p class="text-xs font-semibold text-white">Workspace Setup v2</p>
+                    </div>
+                </div>
+                <div class="glass-panel h-48 rounded-2xl border overflow-hidden relative group cursor-pointer">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent flex items-end p-4">
+                        <p class="text-xs font-semibold text-white">Server Infrastructure</p>
+                    </div>
+                </div>
+                <div class="glass-panel h-48 rounded-2xl border overflow-hidden relative group cursor-pointer">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent flex items-end p-4">
+                        <p class="text-xs font-semibold text-white">Bot Logs Realtime</p>
+                    </div>
+                </div>
+                <div class="glass-panel h-48 rounded-2xl border overflow-hidden relative group cursor-pointer">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent flex items-end p-4">
+                        <p class="text-xs font-semibold text-white">UI Wireframing</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="blog" class="scroll-mt-24" data-aos="fade-up">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl font-bold tracking-wider text-white">ARTIKEL TEKNOLOGI</h2>
+                <div class="h-1 w-20 bg-brand-purple mx-auto mt-3 rounded-full"></div>
+            </div>
+
+            <div id="blog-grid" class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                </div>
+        </section>
+
+        <section id="testimonials" class="scroll-mt-24" data-aos="fade-up">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl font-bold tracking-wider text-white">REVIEW KLIEN</h2>
+                <div class="h-1 w-20 bg-brand-cyan mx-auto mt-3 rounded-full"></div>
+                <p class="text-xs text-slate-400 mt-2">Pengembang sekaligus suppor nael</p>
+            </div>
+
+            <div id="testimonials-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                </div>
+        </section>
+
+        <section id="contact" class="scroll-mt-24" data-aos="fade-up">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl font-bold tracking-wider text-white">TRANSMISI PESAN</h2>
+                <div class="h-1 w-20 bg-brand-purple mx-auto mt-3 rounded-full"></div>
+            </div>
+
+            <div class="max-w-2xl mx-auto glass-panel p-8 rounded-3xl border border-slate-700/60 shadow-2xl relative">
+                <form id="contactForm" onsubmit="handleFormSubmit(event)" class="space-y-6">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Nama Lengkap</label>
+                        <input type="text" id="form-name" required class="w-full bg-slate-900/60 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-brand-cyan transition-colors" placeholder="Masukkan nama Anda...">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Alamat Email</label>
+                            <input type="email" id="form-email" required class="w-full bg-slate-900/60 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-brand-cyan transition-colors" placeholder="nama@email.com">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Nomor WhatsApp</label>
+                            <input type="text" id="form-phone" required class="w-full bg-slate-900/60 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-brand-cyan transition-colors" placeholder="08123xxxx">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Pesan Enkripsi</label>
+                        <textarea id="form-message" rows="5" required class="w-full bg-slate-900/60 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-brand-cyan transition-colors" placeholder="Tulis rincian proyek atau pesan Anda di sini..."></textarea>
+                    </div>
+                    <button type="submit" class="w-full py-4 bg-gradient-to-r from-brand-purple to-brand-cyan text-white font-bold rounded-xl uppercase tracking-wider text-xs hover:opacity-90 transition-opacity neon-glow-cyan flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-satellite-dish animate-pulse"></i> Kirim Amunisi Pesan
+                    </button>
+                </form>
+            </div>
+        </section>
+
+    </main>
+
+    <div id="service-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-[9999] hidden flex items-center justify-center p-4">
+        <div class="w-full max-w-lg glass-panel p-8 rounded-3xl border border-slate-700/50 shadow-2xl relative">
+            <button onclick="closeServiceModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white text-xl"><i class="fa-solid fa-xmark"></i></button>
+            <div id="service-modal-content" class="space-y-4">
+                </div>
+        </div>
+    </div>
+
+    <footer class="border-t border-slate-800/80 bg-slate-950/60 backdrop-blur-md py-12 mt-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div>
+                <h3 class="text-lg font-bold tracking-widest text-white mb-4">NAEL<span class="text-brand-cyan">.PEDIA</span></h3>
+                <p class="text-xs text-slate-400 leading-relaxed max-w-sm">
+                    Elegan and High-Performance Web & Automation Bot Engineer core stack systems. Menyediakan efisiensi tinggi berskala internasional.
+                </p>
+            </div>
+            <div>
+                <h4 class="text-sm font-bold text-slate-200 tracking-wider uppercase mb-4">Quick Links</h4>
+                <div class="grid grid-cols-2 gap-2 text-xs text-slate-400">
+                    <a href="#home" class="hover:text-brand-cyan">Home</a>
+                    <a href="#about" class="hover:text-brand-purple">About</a>
+                    <a href="#skills" class="hover:text-brand-cyan">Skills</a>
+                    <a href="#projects" class="hover:text-brand-purple">Projects</a>
+                </div>
+            </div>
+            <div>
+                <h4 class="text-sm font-bold text-slate-200 tracking-wider uppercase mb-4">Jaringan Sosial</h4>
+                <div class="flex space-x-4">
+                    <a href="https://github.com" target="_blank" class="w-9 h-9 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-400 hover:text-white transition-colors"><i class="fa-brands fa-github"></i></a>
+                    <a href="https://telegram.org" target="_blank" class="w-9 h-9 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-400 hover:text-brand-cyan transition-colors"><i class="fa-brands fa-telegram"></i></a>
+                    <a href="https://whatsapp.com" target="_blank" class="w-9 h-9 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-400 hover:text-emerald-400 transition-colors"><i class="fa-brands fa-whatsapp"></i></a>
+                    <a href="https://instagram.com" target="_blank" class="w-9 h-9 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-400 hover:text-pink-400 transition-colors"><i class="fa-brands fa-instagram"></i></a>
+                </div>
+                <p class="text-[10px] text-slate-500 mt-4">&copy; 2026 Nael. All Rights Reserved. Build with absolute cosmic architecture.</p>
+            </div>
+        </div>
+    </footer>
+
+    <button id="scroll-top-btn" class="fixed bottom-6 right-20 z-50 w-12 h-12 bg-slate-800 text-white rounded-full flex items-center justify-center hidden border border-slate-700 shadow-xl transition-all hover:bg-slate-700">
+        <i class="fa-solid fa-arrow-up"></i>
+    </button>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="https://unpkg.com/typed.js@2.0.16/dist/typed.umd.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        // GLOBAL STATE DATA CONTEXT
+        const skillsData = [
+            { name: "HTML", level: 98, category: "Frontend", icon: "fa-brands fa-html5", color: "text-orange-500" },
+            { name: "CSS", level: 95, category: "Frontend", icon: "fa-brands fa-css3-alt", color: "text-blue-500" },
+            { name: "JavaScript", level: 94, category: "Language", icon: "fa-brands fa-js", color: "text-yellow-400" },
+            { name: "Node.js", level: 92, category: "Backend", icon: "fa-brands fa-node-js", color: "text-emerald-500" },
+            { name: "Python", level: 88, category: "Language", icon: "fa-brands fa-python", color: "text-blue-400" },
+            { name: "React", level: 90, category: "Frontend", icon: "fa-brands fa-react", color: "text-cyan-400" },
+            { name: "Next.js", level: 87, category: "Frontend", icon: "fa-solid fa-n", color: "text-white" },
+            { name: "MongoDB", level: 86, category: "Database", icon: "fa-solid fa-database", color: "text-green-500" },
+            { name: "MySQL", level: 85, category: "Database", icon: "fa-solid fa-server", color: "text-blue-600" },
+            { name: "WhatsApp Bot", level: 96, category: "Automation", icon: "fa-brands fa-whatsapp", color: "text-emerald-400" },
+            { name: "Telegram Bot", level: 95, category: "Automation", icon: "fa-brands fa-telegram", color: "text-sky-400" },
+            { name: "REST API", level: 93, category: "Backend", icon: "fa-solid fa-gears", color: "text-purple-400" },
+            { name: "AI Development", level: 84, category: "Intelligent", icon: "fa-solid fa-brain", color: "text-pink-400" },
+            { name: "Linux", level: 89, category: "System", icon: "fa-brands fa-linux", color: "text-amber-500" },
+            { name: "Docker", level: 70, category: "System", icon: "fa-brands fa-docker", color: "text-blue-500" }
+        ];
+
+        const servicesData = [
+            { id: 1, name: "Website Development", icon: "fa-solid fa-laptop-code", desc: "Pembuatan aplikasi web elegan interaktif berskala SaaS dengan optimalisasi performa ultra tinggi.", detail: "Menggunakan tumpukan teknologi modern seperti Next.js, React, dan Tailwind CSS untuk menjamin kecepatan pemuatan maksimal, SEO optimal, serta tampilan responsif penuh di seluruh perangkat mobile hingga layar desktop beresolusi tinggi." },
+            { id: 2, name: "Bot Development", icon: "fa-solid fa-robot", desc: "Arsitektur bot messaging cerdas WhatsApp & Telegram performa tinggi non-stop otomatis.", detail: "Pembuatan sistem otomatisasi bot komersial menggunakan framework Baileys & Telegraf. Terintegrasi fitur push notification otomatis, manajemen perintah fleksibel, parsing media, antrean chat terstruktur, dan pemantauan log langsung." },
+            { id: 3, name: "API Development", icon: "fa-solid fa-gears", desc: "Perancangan RESTful API aman, terdokumentasi, cepat, serta scalable berbasis Node.js.", detail: "Membangun sistem backend API modular menggunakan Express atau NestJS. Dilengkapi sistem autentikasi JWT terenkripsi tinggi, manajemen rate limiting untuk menangani serangan DDoS, serta pemrosesan database secepat kilat." },
+            { id: 4, name: "UI/UX Design", icon: "fa-solid fa-bezier-curve", desc: "Visualisasi UI bernuansa Glassmorphism, modern, futuristik, dan estetik kelas atas.", detail: "Mengedepankan keselarasan visual berstandar internasional terkini (tren 2025-2026). Memadukan tata letak asimetris yang elegan, permainan animasi transisi mikro halus, perpaduan warna neon gelap, serta kenyamanan pengalaman navigasi pengguna." },
+            { id: 5, name: "Automation System", icon: "fa-solid fa-bolt", desc: "Automasi alur kerja digital, sinkronisasi file, cron jobs, dan scraping data akurat.", detail: "Memangkas waktu operasional bisnis Anda dengan script otomatisasi berbasis server. Mengotomatiskan manajemen database harian, ekstraksi data web terjadwal (web scraping), hingga pengiriman email penawaran massal terjadwal secara mandiri." },
+            { id: 6, name: "AI Integration", icon: "fa-solid fa-brain", desc: "Suntikan kecerdasan buatan LLM OpenAI / Gemini langsung ke dalam ekosistem software Anda.", detail: "Meningkatkan kapabilitas aplikasi atau bot Anda dengan integrasi kecerdasan buatan terapan. Mencakup otomatisasi pemrosesan bahasa alami (NLP), analisis sentimen teks pelanggan, agen chatbot pintar mandiri, hingga sistem rekomendasi personal." },
+            { id: 7, name: "Database Design", icon: "fa-solid fa-database", desc: "Pemodelan skema relasional maupun NoSQL dengan optimasi query indeks tingkat tinggi.", detail: "Mendesain arsitektur penyimpanan data yang solid, andal, dan anti bocor menggunakan MongoDB, MySQL, atau PostgreSQL. Memaksimalkan kecepatan eksekusi query kompleks serta memastikan data terstruktur rapi untuk kemudahan skalabilitas masa depan." }
+        ];
+
+        const projectsData = [
+  {
+    id: 1,
+    name: "Project Cosmic v1",
+    tech: "Node.js, MongoDB, WhatsApp",
+    status: "Production ready",
+    desc: "Sistem automasi WhatsApp bot generasi pertama yang berfokus pada efisiensi *handling* pesan masuk berkecepatan tinggi dan manajemen database user yang fleksibel.",
+    demo: "https://google.com",
+    source: "https://github.com"
+  },
+  {
+    id: 2,
+    name: "Project Cosmic v2",
+    tech: "React, Next.js, Tailwinds",
+    status: "Stable Active",
+    desc: "Landing page interaktif bertema futuristik dengan implementasi *Glassmorphism* penuh, dioptimalkan untuk performa SEO maksimal dan rendering instan via Next.js.",
+    demo: "https://google.com",
+    source: "https://github.com"
+  },
+  {
+    id: 3,
+    name: "Project Cosmic v3",
+    tech: "Node.js, MongoDB, WhatsApp",
+    status: "Stable Active",
+    desc: "Modul RESTful API backend tangguh yang mengintegrasikan layanan pihak ketiga ke dalam ekosistem WhatsApp gateway untuk otomatisasi transaksi digital.",
+    demo: "https://google.com",
+    source: "https://github.com"
+  },
+  {
+    id: 4,
+    name: "Project Cosmic v4",
+    tech: "React, Next.js, Tailwinds",
+    status: "Production ready",
+    desc: "Dashboard analitik real-time yang menyajikan visualisasi data transaksi dan performa server secara elegan menggunakan komponen Tailwind yang responsif.",
+    demo: "https://google.com",
+    source: "https://github.com"
+  },
+  {
+    id: 5,
+    name: "Project Cosmic v5",
+    tech: "Node.js, MongoDB, WhatsApp",
+    status: "Stable Active",
+    desc: "Sistem bot anonim (*Menfess*) terintegrasi yang dilengkapi dengan fitur *auto-logging* administratif ke panel utama untuk keamanan dan moderasi pesan.",
+    demo: "https://google.com",
+    source: "https://github.com"
+  },
+  {
+    id: 6,
+    name: "Project Cosmic v6",
+    tech: "React, Next.js, Tailwinds",
+    status: "Stable Active",
+    desc: "Aplikasi web e-commerce modern (digital store) yang menerapkan interaksi transisi halus dan animasi *scroll* yang memanjakan mata pengguna.",
+    demo: "https://google.com",
+    source: "https://github.com"
+  },
+  {
+    id: 7,
+    name: "Project Cosmic v7",
+    tech: "Node.js, MongoDB, WhatsApp",
+    status: "Production ready",
+    desc: "Arsitektur mikroservis backend berskala besar yang dikonfigurasi khusus untuk integrasi mulus dengan Pterodactyl panel dan automasi server.",
+    demo: "https://google.com",
+    source: "https://github.com"
+  },
+  {
+    id: 8,
+    name: "Project Cosmic v8",
+    tech: "React, Next.js, Tailwinds",
+    status: "Stable Active",
+    desc: "Web portofolio bertema luar angkasa dengan efek neon dan tata letak modular untuk menampilkan daftar repositori serta status *deployment* project secara dinamis.",
+    demo: "https://google.com",
+    source: "https://github.com"
+  },
+  {
+    id: 9,
+    name: "Project Cosmic v9",
+    tech: "Node.js, MongoDB, WhatsApp",
+    status: "Stable Active",
+    desc: "Sistem manajemen antrean dan *broadcast* pesan massal otomatis via WhatsApp tanpa khawatir terkena pembatasan rate-limit yang ketat.",
+    demo: "https://google.com",
+    source: "https://github.com"
+  },
+  {
+    id: 10,
+    name: "Project Cosmic v10",
+    tech: "React, Next.js, Tailwinds",
+    status: "Production ready",
+    desc: "Platform manajemen konten (CMS) berbasis *serverless* yang dirancang untuk mempercepat proses *deployment* halaman statis langsung ke Vercel.",
+    demo: "https://google.com",
+    source: "https://github.com"
+  },
+  {
+    id: 11,
+    name: "Project Cosmic v11",
+    tech: "Node.js, MongoDB, WhatsApp",
+    status: "Stable Active",
+    desc: "Sistem autentikasi berlapis dan enkripsi database end-to-end untuk mengamankan data pengguna pada bot layanan publik berbasis chat.",
+    demo: "https://google.com",
+    source: "https://github.com"
+  },
+  {
+    id: 12,
+    name: "Project Cosmic v12",
+    tech: "React, Next.js, Tailwinds",
+    status: "Stable Active",
+    desc: "Antarmuka aplikasi web mutakhir dengan integrasi tema gelap/terang otomatis dan optimasi aset visual super ringan untuk akses jaringan lambat.",
+    demo: "https://google.com",
+    source: "https://github.com"
+  }
+];
+
+        const testimonialsData = [
+            { name: "Nael Official", role: "OWNER PORTOFOLIO", text: "Layanan otomatisasi bot nael menaikkan konversi bisnis hingga 200%" },
+            { name: "Radit Official", role: "Founder Pedia", text: "Desain web bertema Glassmorphism sangat memanjakan mata, cepat diakses, dan sangat bagus." },
+            { name: "Nana Vana Official", role: "nael's lover", text: "Sang support yang telah memberikan banyak support kepada nael." },
+            { name: "Yuta Official", role: "Staff", text: "Teman sekaligus support bagi kita semua." },
+            { name: "Nizar Official", role: "Staff", text: "Teman sekaligus support bagi kita semua." },
+            { name: "Dappzy Official", role: "Staff", text: "Teman sekaligus support bagi kita semua." },
+            { name: "Doo Official", role: "Staff", text: "Teman sekaligus support bagi kita semua." },
+            { name: "David Moyes", role: "Staff", text: "Teman sekaligus support bagi kita semua." }
+        ];
+
+        const blogsData = Array.from({ length: 6 }, (_, i) => ({
+            id: i + 1,
+            title: `Eksplorasi Teknologi Masa Depan Part ${i + 1}`,
+            desc: "Mengulas tren perkembangan arsitektur sistem otomatisasi, integrasi LLM AI, dan pemanfaatan Glassmorphism UI di tahun 2026.",
+            date: "June 2026"
+        }));
+
+        // INITIALIZATION APPLICATION ENGINE
+        document.addEventListener('DOMContentLoaded', () => {
+            initLoader();
+            initTypedEffect();
+            initParticles();
+            renderSkills();
+            renderServices();
+            renderProjects();
+            renderTestimonials();
+            renderBlogs();
+            initCharts();
+            initAOS();
+            initThemeSystem();
+            initCursor();
+            initSearchSystem();
+            initActiveNavigationSpy();
+            initAudioPlayer();
+        });
+
+        // 1. LOADING BAR AND FADE OUT
+        function initLoader() {
+            const bar = document.getElementById('loading-bar');
+            const loader = document.getElementById('loader');
+            const txt = document.getElementById('loading-text');
+            let w = 0;
+            const steps = ["Memuat Modul UI...", "Menghubungkan Core API...", "Merender Galaksi...", "Selesai!"];
+            
+            const interval = setInterval(() => {
+                w += 5;
+                bar.style.w = `${w}%`;
+                bar.style.width = w + '%';
+                if(w % 25 === 0 && steps[w/25 - 1]) {
+                    txt.innerText = steps[w/25 - 1];
+                }
+                if(w >= 100) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        loader.style.opacity = '0';
+                        loader.style.visibility = 'hidden';
+                        triggerToast("Sistem Engine Berhasil Dimuat", "success");
+                        animateCounters();
+                    }, 400);
+                }
+            }, 50);
+        }
+
+        // 2. TYPED.JS EFFECT
+        function initTypedEffect() {
+            new Typed('#typed-target', {
+                strings: [
+                    'Full-Stack Node.js Developer',
+                    'WhatsApp & Telegram Bot Specialist',
+                    'Website Core Architect',
+                    'Artificial Intelligence Integrator'
+                ],
+                typeSpeed: 50,
+                backSpeed: 30,
+                loop: true
+            });
+        }
+
+        // 3. MINIMAL PERFORMANCE OPTIMIZED CANVAS PARTICLES
+        function initParticles() {
+            const canvas = document.getElementById('particle-canvas');
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+            
+            function resize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resize);
+            resize();
+
+            for(let i=0; i<60; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    radius: Math.random() * 1.5 + 0.5,
+                    vx: Math.random() * 0.4 - 0.2,
+                    vy: Math.random() * 0.4 - 0.2
+                });
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                const isDark = document.documentElement.classList.contains('dark');
+                ctx.fillStyle = isDark ? 'rgba(6, 182, 212, 0.3)' : 'rgba(139, 92, 246, 0.2)';
+                
+                particles.forEach(p => {
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                    ctx.fill();
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    
+                    if(p.x < 0 || p.x > canvas.width) p.vx *= -1;
+                    if(p.y < 0 || p.y > canvas.height) p.vy *= -1;
+                });
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+
+        // 4. RENDERING FUNCTIONS
+        function renderSkills() {
+            const container = document.getElementById('skills-grid');
+            container.innerHTML = skillsData.map(s => `
+                <div class="glass-panel p-5 rounded-2xl border flex flex-col justify-between group hover:scale-[1.02] transition-all" data-skill-item="${s.name.toLowerCase()}">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-slate-800/80 flex items-center justify-center text-lg ${s.color}"><i class="${s.icon}"></i></div>
+                            <div>
+                                <h4 class="font-bold text-sm text-white">${s.name}</h4>
+                                <p class="text-[10px] text-slate-500 uppercase tracking-widest">${s.category}</p>
+                            </div>
+                        </div>
+                        <span class="text-xs font-bold text-brand-cyan">${s.level}%</span>
+                    </div>
+                    <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                        <div class="h-full bg-gradient-to-r from-brand-purple to-brand-cyan transition-all duration-1000 w-0" data-skill-bar="${s.level}"></div>
+                    </div>
+                </div>
+            `).join('');
+
+            // Intersection Observer to trigger progress bar skill animation
+            const obs = new IntersectionObserver((entries) => {
+                entries.forEach(e => {
+                    if(e.isIntersecting) {
+                        e.target.querySelectorAll('[data-skill-bar]').forEach(b => {
+                            b.style.width = b.getAttribute('data-skill-bar') + '%';
+                        });
+                    }
+                });
+            }, { threshold: 0.1 });
+            obs.observe(document.getElementById('skills'));
+        }
+
+        function renderServices() {
+            document.getElementById('services-grid').innerHTML = servicesData.map(s => `
+                <div class="glass-panel p-6 rounded-2xl border flex flex-col justify-between group hover:border-brand-cyan/40 transition-colors" data-service-item="${s.name.toLowerCase()}">
+                    <div>
+                        <div class="w-12 h-12 bg-gradient-to-tr from-brand-purple to-brand-cyan text-white rounded-xl flex items-center justify-center text-xl mb-4 group-hover:scale-110 transition-transform"><i class="${s.icon}"></i></div>
+                        <h3 class="text-lg font-bold text-white mb-2">${s.name}</h3>
+                        <p class="text-xs text-slate-400 leading-relaxed">${s.desc}</p>
+                    </div>
+                    <button onclick="openServiceModal(${s.id})" class="mt-5 text-xs text-brand-cyan font-semibold tracking-wider flex items-center gap-1 hover:text-brand-purple transition-colors">
+                        DETAIL SERVICE <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function renderProjects() {
+            document.getElementById('projects-grid').innerHTML = projectsData.map(p => `
+                <div class="glass-panel rounded-2xl overflow-hidden border flex flex-col justify-between group hover:scale-[1.01] transition-transform" data-project-item="${p.name.toLowerCase()} ${p.tech.toLowerCase()}">
+                    <div class="h-40 bg-slate-900 flex items-center justify-center relative border-b border-slate-800">
+                        <i class="fa-solid fa-layer-group text-4xl text-slate-700 group-hover:scale-110 transition-transform"></i>
+                        <span class="absolute top-3 right-3 text-[10px] bg-brand-cyan/20 border border-brand-cyan/30 text-brand-cyan px-2 py-0.5 rounded-full">${p.status}</span>
+                    </div>
+                    <div class="p-5 flex-1 flex flex-col justify-between">
+                        <div>
+                            <h4 class="font-bold text-white text-base mb-1">${p.name}</h4>
+                            <p class="text-[10px] font-medium text-brand-purple mb-3 tracking-wide uppercase">${p.tech}</p>
+                            <p class="text-xs text-slate-400 leading-relaxed mb-4">${p.desc}</p>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3 pt-2">
+                            <button onclick="triggerProjectLink('${p.demo}')" class="py-2 px-3 bg-brand-cyan text-white text-xs font-semibold rounded-xl text-center hover:opacity-90 transition-all"><i class="fa-solid fa-arrow-up-right-from-square mr-1.5"></i>Live Demo</button>
+                            <button onclick="triggerProjectLink('${p.source}')" class="py-2 px-3 bg-slate-800 text-slate-300 border border-slate-700 text-xs font-semibold rounded-xl text-center hover:bg-slate-700 transition-all"><i class="fa-brands fa-github mr-1.5"></i>Source Code</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderTestimonials() {
+            document.getElementById('testimonials-grid').innerHTML = testimonialsData.map(t => `
+                <div class="glass-panel p-5 rounded-2xl border flex flex-col justify-between text-xs leading-relaxed">
+                    <p class="text-slate-300 italic">"${t.text}"</p>
+                    <div class="mt-4 pt-3 border-t border-slate-800/60 flex items-center gap-2">
+                        <div class="w-7 h-7 rounded-full bg-slate-800 flex items-center justify-center font-bold text-brand-cyan text-[10px]">${t.name.charAt(0)}</div>
+                        <div>
+                            <h5 class="font-bold text-white">${t.name}</h5>
+                            <p class="text-[9px] text-slate-500">${t.role}</p>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderBlogs() {
+            document.getElementById('blog-grid').innerHTML = blogsData.map(b => `
+                <div class="glass-panel p-5 rounded-2xl border flex flex-col justify-between group hover:border-brand-purple/40 transition-colors">
+                    <div>
+                        <span class="text-[10px] font-bold text-brand-purple tracking-widest uppercase">${b.date}</span>
+                        <h4 class="font-bold text-white text-sm mt-1 mb-2 group-hover:text-brand-cyan transition-colors">${b.title}</h4>
+                        <p class="text-xs text-slate-400 leading-relaxed">${b.desc}</p>
+                    </div>
+                    <button onclick="triggerToast('Artikel sedang dalam penyusunan cloud storage...', 'info')" class="mt-4 text-left text-[11px] text-slate-400 group-hover:text-white transition-colors font-medium">Baca Selengkapnya &rarr;</button>
+                </div>
+            `).join('');
+        }
+
+        // 5. SERVICE MODAL SYSTEM
+        window.openServiceModal = function(id) {
+            const data = servicesData.find(s => s.id === id);
+            if(!data) return;
+            const content = document.getElementById('service-modal-content');
+            content.innerHTML = `
+                <div class="w-12 h-12 bg-brand-cyan/20 text-brand-cyan rounded-xl flex items-center justify-center text-2xl mb-2"><i class="${data.icon}"></i></div>
+                <h3 class="text-xl font-bold text-white">${data.name}</h3>
+                <p class="text-xs text-brand-purple font-semibold uppercase tracking-widest">Nael Engine Service</p>
+                <p class="text-sm text-slate-300 leading-relaxed pt-2 text-justify">${data.detail}</p>
+                <div class="pt-4 flex justify-end">
+                    <button onclick="closeServiceModal()" class="px-5 py-2 bg-slate-800 text-white text-xs font-semibold rounded-xl border border-slate-700">Tutup</button>
+                </div>
+            `;
+            document.getElementById('service-modal').classList.remove('hidden');
+        };
+
+        window.closeServiceModal = function() {
+            document.getElementById('service-modal').classList.add('hidden');
+        };
+
+        // 6. COUNTER ANIMATION ENGINE
+        function animateCounters() {
+            const counters = document.querySelectorAll('.counter-value');
+            counters.forEach(c => {
+                const target = +c.getAttribute('data-target');
+                const increment = target / 40;
+                let current = 0;
+                
+                const update = () => {
+                    current += increment;
+                    if(current < target) {
+                        c.innerText = Math.ceil(current);
+                        setTimeout(update, 20);
+                    } else {
+                        c.innerText = target + (target === 4 ? '+' : '');
+                    }
+                };
+                update();
+            });
+        }
+
+        // 7. CHART.JS INITIALIZATION
+        let mainChart;
+        function initCharts() {
+            const ctx = document.getElementById('dashboardChart').getContext('2d');
+            mainChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun'],
+                    datasets: [
+                        {
+                            label: 'API Requests (Juta)',
+                            data: [3.2, 4.5, 5.1, 6.8, 7.4, 8.9],
+                            borderColor: '#06b6d4',
+                            backgroundColor: 'rgba(6, 182, 212, 0.1)',
+                            fill: true,
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Visitor Global (Ribu)',
+                            data: [120, 250, 430, 610, 890, 1200],
+                            borderColor: '#8b5cf6',
+                            backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                            fill: true,
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { labels: { color: '#94a3b8', font: { family: 'Poppins', size: 10 } } }
+                    },
+                    scales: {
+                        x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8', font: { size: 9 } } },
+                        y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8', font: { size: 9 } } }
+                    }
+                }
+            });
+        }
+
+        // 8. AOS INITIALIZATION
+        function initAOS() {
+            AOS.init({
+                duration: 800,
+                once: true,
+                easing: 'ease-out-cubic'
+            });
+        }
+
+        // 9. CONFIGURATION ENGINE & STORAGE SYSTEM
+        function initThemeSystem() {
+            const toggle = document.getElementById('settings-toggle');
+            const panel = document.getElementById('settings-panel');
+            const speedInput = document.getElementById('aos-speed');
+            
+            toggle.addEventListener('click', () => panel.classList.toggle('hidden'));
+            
+            document.getElementById('btn-dark').addEventListener('click', () => setThemeMode('dark'));
+            document.getElementById('btn-light').addEventListener('click', () => setThemeMode('light'));
+            
+            speedInput.addEventListener('change', (e) => {
+                localStorage.setItem('aos-speed', e.target.value);
+                AOS.init({ duration: parseInt(e.target.value) });
+                triggerToast(`Kecepatan animasi disesuaikan: ${e.target.value}ms`, "info");
+            });
+
+            document.getElementById('btn-reset-settings').addEventListener('click', () => {
+                localStorage.clear();
+                setThemeMode('dark');
+                changeThemeAccent('#8b5cf6');
+                speedInput.value = 800;
+                triggerToast("Pengaturan sistem direset!", "warning");
+                setTimeout(() => location.reload(), 800);
+            });
+
+            // Load saved state
+            if(localStorage.getItem('theme-mode') === 'light') setThemeMode('light');
+            if(localStorage.getItem('theme-accent')) changeThemeAccent(localStorage.getItem('theme-accent'));
+            if(localStorage.getItem('aos-speed')) {
+                speedInput.value = localStorage.getItem('aos-speed');
+            }
+        }
+
+        function setThemeMode(mode) {
+            if(mode === 'dark') {
+                document.documentElement.classList.remove('light');
+                document.documentElement.classList.add('dark');
+                localStorage.setItem('theme-mode', 'dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+                document.documentElement.classList.add('light');
+                localStorage.setItem('theme-mode', 'light');
+            }
+            triggerToast(`Visual Berganti ke ${mode.toUpperCase()} Mode`, "info");
+        }
+
+        window.changeThemeAccent = function(color) {
+            localStorage.setItem('theme-accent', color);
+            // Quick approach to override dynamically used brand variables inline or update custom attributes if needed
+            triggerToast(`Aksen warna disinkronkan ke: ${color}`, "success");
+        };
+
+        // 10. NOTIFICATION SYSTEM
+        window.triggerToast = function(msg, type = "info") {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `glass-panel pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl border border-slate-700 shadow-2xl text-xs text-white min-w-[240px] animate-fade-in transition-all`;
+            
+            let icon = '<i class="fa-solid fa-circle-info text-blue-400"></i>';
+            if (type === "success") icon = '<i class="fa-solid fa-circle-check text-emerald-400"></i>';
+            if (type === "warning") icon = '<i class="fa-solid fa-triangle-exclamation text-amber-400"></i>';
+
+            toast.innerHTML = `${icon} <span class="font-medium">${msg}</span>`;
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 400);
+            }, 3000);
+        };
+
+        // 11. HARDWARE ACCELERATED CUSTOM CURSOR
+        function initCursor() {
+        }
+
+        // 12. PINTER GLOBAL SEARCH ENGINE
+        function initSearchSystem() {
+            const modal = document.getElementById('search-modal');
+            const input = document.getElementById('global-search-input');
+            const results = document.getElementById('search-results');
+            
+            const openBtns = [document.getElementById('open-search-btn'), document.getElementById('mobile-search-btn')];
+            openBtns.forEach(b => b?.addEventListener('click', () => {
+                modal.classList.remove('hidden');
+                input.focus();
+            }));
+
+            document.getElementById('close-search-btn').addEventListener('click', () => modal.classList.add('hidden'));
+            
+            input.addEventListener('input', (e) => {
+                const query = e.target.value.toLowerCase().trim();
+                if(!query) {
+                    results.innerHTML = `<p class="text-sm text-slate-500 text-center py-6">Ketik sesuatu untuk memulai pencarian pintar global...</p>`;
+                    return;
+                }
+
+                let matches = [];
+                
+                // Match skills
+                skillsData.forEach(s => {
+                    if(s.name.toLowerCase().includes(query)) matches.push({ title: s.name, cat: "Computational Skill", link: "#skills" });
+                });
+                // Match services
+                servicesData.forEach(s => {
+                    if(s.name.toLowerCase().includes(query) || s.desc.toLowerCase().includes(query)) matches.push({ title: s.name, cat: "Layanan Utama", link: "#services" });
+                });
+                // Match projects
+                projectsData.forEach(p => {
+                    if(p.name.toLowerCase().includes(query) || p.tech.toLowerCase().includes(query)) matches.push({ title: p.name, cat: `Project (${p.tech})`, link: "#projects" });
+                });
+
+                if(matches.length === 0) {
+                    results.innerHTML = `<p class="text-sm text-rose-400 text-center py-6"><i class="fa-solid fa-ban mr-2"></i>Data tidak ditemukan dalam core data database.</p>`;
+                } else {
+                    results.innerHTML = matches.map(m => `
+                        <a href="${m.link}" onclick="document.getElementById('search-modal').classList.add('hidden')" class="p-3 bg-slate-900/60 hover:bg-slate-800 border border-slate-800 rounded-xl flex justify-between items-center transition-all">
+                            <span class="font-medium text-sm text-white">${m.title}</span>
+                            <span class="text-[10px] bg-brand-purple/20 text-brand-purple px-2 py-0.5 rounded border border-brand-purple/30 uppercase font-semibold">${m.cat}</span>
+                        </a>
+                    `).join('');
+                }
+            });
+        }
+
+        // 13. HIGH ACCURACY INTERSECTION OBSERVER FOR ACTIVE NAVBAR NAVIGATION LINKS
+        function initActiveNavigationSpy() {
+            const sections = document.querySelectorAll('section');
+            const navLinks = document.querySelectorAll('.nav-link');
+            
+            const obs = new IntersectionObserver((entries) => {
+                entries.forEach(e => {
+                    if(e.isIntersecting) {
+                        navLinks.forEach(link => {
+                            link.classList.remove('active');
+                            if(link.getAttribute('href') === `#${e.target.id}`) {
+                                link.classList.add('active');
+                            }
+                        });
+                    }
+                });
+            }, { threshold: 0.3 });
+
+            sections.forEach(s => obs.observe(s));
+        }
+
+        // Taruh let audioNode di sini (di luar fungsi, tepat di atasnya)
+        let audioNode = new Audio("https://files.catbox.moe/s1w2b0.mp3"); 
+
+        // 14. INTERACTIVE MODERN MUSIC PLAYER (REAL AUDIO CONTEXT)
+        function initAudioPlayer() {
+            const btn = document.getElementById('music-play-btn');
+            const progress = document.getElementById('music-progress');
+            const vol = document.getElementById('music-volume');
+            let isPlaying = false;
+
+            // Set volume awal berdasarkan nilai default slider (0.5)
+            audioNode.volume = vol.value;
+
+            btn.addEventListener('click', () => {
+                isPlaying = !isPlaying;
+                if(isPlaying) {
+                    btn.innerHTML = '<i class="fa-solid fa-pause"></i>';
+                    
+                    // Memutar audio asli
+                    audioNode.play()
+                        .then(() => {
+                            triggerToast("Memutar Musik Latar Belakang Cosmic", "success");
+                        })
+                        .catch(err => {
+                            console.log("Interaksi user diperlukan terlebih dahulu:", err);
+                            isPlaying = false;
+                            btn.innerHTML = '<i class="fa-solid fa-play"></i>';
+                        });
+                } else {
+                    btn.innerHTML = '<i class="fa-solid fa-play"></i>';
+                    
+                    // Menjeda audio asli
+                    audioNode.pause();
+                    triggerToast("Musik Latar Belakang Dijeda", "info");
+                }
+            });
+
+            // Sinkronisasi progress bar asli dari audio yang berputar
+            audioNode.addEventListener('timeupdate', () => {
+                if (audioNode.duration) {
+                    const percentage = (audioNode.currentTime / audioNode.duration) * 100;
+                    progress.style.width = percentage + '%';
+                }
+            });
+
+            // Atur volume saat slider digeser
+            vol.addEventListener('input', (e) => {
+                audioNode.volume = e.target.value;
+            });
+
+            // Jika musik selesai, kembalikan tombol ke icon play
+            audioNode.addEventListener('ended', () => {
+                isPlaying = false;
+                btn.innerHTML = '<i class="fa-solid fa-play"></i>';
+                progress.style.width = '0%';
+            });
+        }
+
+        // 15. SECURE JAVASCRIPT VALIDATION CONTACT FORM
+        window.handleFormSubmit = function(e) {
+            e.preventDefault();
+            const name = document.getElementById('form-name').value.trim();
+            const email = document.getElementById('form-email').value.trim();
+            const phone = document.getElementById('form-phone').value.trim();
+            const message = document.getElementById('form-message').value.trim();
+
+            if(!name || !email || !phone || !message) {
+                triggerToast("Gagal! Semua bidang formulir wajib diisi.", "warning");
+                return;
+            }
+            
+            triggerToast("Mengenkripsi pesan dan mengirim ke satelit...", "info");
+            
+            setTimeout(() => {
+                triggerToast(`Sukses! Halo ${name}, pesan Anda berhasil dikirim ke Nael.`, "success");
+                document.getElementById('contactForm').reset();
+            }, 1500);
+        };
+
+        // GLOBAL INTERACTIVE HANDLERS
+        window.triggerDownloadCV = function() {
+            triggerToast("Mengunduh Encrypted CV Developer File...", "success");
+        };
+
+        window.triggerProjectLink = function(url) {
+            triggerToast(`Mengalihkan enkripsi tautan aman menuju: ${url}`, "info");
+            setTimeout(() => window.open(url, '_blank'), 1000);
+        };
+
+        // SCROLL TO TOP CONTROLLER
+        const scrTopBtn = document.getElementById('scroll-top-btn');
+        window.addEventListener('scroll', () => {
+            if(window.scrollY > 500) scrTopBtn.classList.remove('hidden');
+            else scrTopBtn.classList.add('hidden');
+        });
+        scrTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+        // MOBILE DRAWER MENU TOGGLE 
+        const mobMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobMenu = document.getElementById('mobile-menu');
+        mobMenuBtn.addEventListener('click', () => mobMenu.classList.toggle('hidden'));
+        document.querySelectorAll('.mobile-link').forEach(l => l.addEventListener('click', () => mobMenu.classList.add('hidden')));
+    </script>
+</body>
+</html>
